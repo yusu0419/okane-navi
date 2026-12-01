@@ -1006,7 +1006,12 @@ function viewFuture() {
 
 function mountFuture(v) {
   const f = $('#plan', v);
-  f.onchange = async () => {
+  // 入力のたびに（少し間をおいて）計算し直す
+  let timer;
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 250); };
+  f.addEventListener('input', schedule);
+  f.addEventListener('change', () => { clearTimeout(timer); update(); });
+  async function update() {
     {
       const d = new FormData(f);
       const num = (k) => { const x = parseAmount(d.get(k)); return x == null ? 0 : x; };
@@ -1028,7 +1033,7 @@ function mountFuture(v) {
       tmp.innerHTML = viewFuture();
       for (const id of ['fut-res', 'fut-stats']) $('#' + id, v).innerHTML = $('#' + id, tmp).innerHTML;
     }
-  };
+  }
   $('#ev-add', v).onclick = () => {
     openSheet('イベントを追加', `<form class="form" id="evf">
       <label>内容<input id="e-l" placeholder="例：車の購入" required></label>
