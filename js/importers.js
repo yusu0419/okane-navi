@@ -144,7 +144,12 @@ export function guessMapping(rows, accountType) {
     // カード明細の「金額」は正の数が利用額
     m.invert = accountType === 'card';
   }
-  const d = pick(header, data, DESC_WORDS, { exclude: [m.date, m.out, m.in, m.amount] });
+  // 内容の列：見出しが当てはまる列のうち、実際に文字が入っている割合がいちばん高い列（空の「摘要」列などを避ける）
+  const used = [m.date, m.out, m.in, m.amount];
+  const filled = (i) => data.slice(0, 50).filter((r) => (r[i] || '').trim() && parseAmount(r[i]) == null).length;
+  const cands = header.map((h, i) => i).filter((i) => !used.includes(i) && DESC_WORDS.some((w) => header[i].replace(/\s/g, '').includes(w)) && !/残高/.test(header[i]));
+  let d = -1, best = 0;
+  for (const i of cands) { const f = filled(i); if (f > best) { best = f; d = i; } }
   if (d >= 0) m.desc = [d];
   else {
     const t = header.findIndex((_, i) => ![m.date, m.out, m.in, m.amount].includes(i) && numericRatio(data, i) < 0.3);

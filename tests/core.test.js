@@ -13,6 +13,7 @@ test('parseDate', () => {
   assert.equal(parseDate('R6.5.1'), '2024-05-01');
   assert.equal(parseDate('２０２４/０５/０１'), '2024-05-01');
   assert.equal(parseDate('摘要'), null);
+  assert.equal(parseDate(' 2026/11'), '2026-11-01');
 });
 
 test('parseAmount', () => {
@@ -219,4 +220,17 @@ test('fileKey', async () => {
   assert.equal(fileKey('saison-gold-2026-11-payment.csv'), 'saison-gold-payment');
   assert.equal(fileKey('smbc-bank_futsu_2025-11-20_2026-11-19.csv'), 'smbc-bank-futsu');
   assert.equal(fileKey('vpass-olive_2026-11 (1).csv'), 'vpass-olive');
+});
+
+test('JCBの確定明細CSV（先頭に請求情報、年会費は月だけの日付）', () => {
+  const csv = `"","","今回のお支払日","2026/12/10"
+"","","今回のお支払金額合計(￥)","26,500"
+"【ご利用明細】"
+"ご利用者","カテゴリ","ご利用日","ご利用先など","ご利用金額(￥)","支払区分","今回回数","訂正サイン","お支払い金額(￥)","国内／海外","摘要","備考"
+"****-****-****-0000　テストカード　テスト　様","≪その他≫"," 2026/11","テストカード年会費","16,500","","","","16,500","国内","",""
+"****-****-****-0000　テストカード　テスト　様","≪ショッピング≫","2026/11/03","テスト店","10,000","1回払い","","","10,000","国内","",""`;
+  const rows = parseCSV(csv);
+  const { mapping } = guessMapping(rows, 'card');
+  const list = parseGeneric(rows, mapping);
+  assert.deepEqual(list.map((t) => [t.date, t.amount, t.payee]), [['2026-11-01', -16500, 'テストカード年会費'], ['2026-11-03', -10000, 'テスト店']]);
 });
