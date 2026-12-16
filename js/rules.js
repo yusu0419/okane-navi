@@ -58,6 +58,8 @@ const DEFAULT_RULES = [
   ['カードミニストツプ', 'transfer', '現金引出', ['bank']],
   ['カード', 'transfer', 'カード支払い', ['bank']],
   ['JCB', 'transfer', 'カード支払い', ['bank']],
+  ['ジエーシービー', 'transfer', 'カード支払い', ['bank']],
+  ['ジエイシービー', 'transfer', 'カード支払い', ['bank']],
   ['セゾン', 'transfer', 'カード支払い', ['bank']],
   ['エポス', 'transfer', 'カード支払い', ['bank']],
   ['カ-ド', 'transfer', 'カード支払い', ['bank']],
