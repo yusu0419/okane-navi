@@ -1333,6 +1333,7 @@ function syncSection() {
     <p class="muted">カード・銀行の利用通知メール（Gmail）と、Apple Payでの支払い（iPhoneのショートカット）から、取引を自動で取り込みます。アプリを開くたびに同期します。</p>
     <div class="notice">状態：${status}</div>
     <form class="form" id="syncf">
+      <label>設定コード（あれば）<input id="sy-code" placeholder="okane:… をここに貼り付けると下の3つが自動で入ります" autocomplete="off" autocapitalize="off"></label>
       <label>連携URL<input id="sy-url" value="${esc(s.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off"></label>
       <label>合言葉<input id="sy-token" value="${esc(s.token)}" autocomplete="off" autocapitalize="off"></label>
       <label>明細CSVのGoogleドライブフォルダ（任意）<input id="sy-folder" value="${esc(s.folder)}" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" autocapitalize="off"><small>このフォルダに置いたCSVを自動で取り込みます。同じ取引は何度置いても1件だけになります。</small></label>
@@ -1381,8 +1382,29 @@ function syncSection() {
   </section>`;
 }
 
+// 「okane:」＋base64(JSON {url, token, folder}) の設定コードを読む
+function parseSetupCode(v) {
+  const m = String(v || '').trim().match(/^okane:([A-Za-z0-9+/=_-]+)$/);
+  if (!m) return null;
+  try {
+    const json = new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0)));
+    const o = JSON.parse(json);
+    return o && typeof o === 'object' ? o : null;
+  } catch { return null; }
+}
+
 function mountSync(v) {
   const s = state.sync;
+  // 設定コード（okane:<base64のJSON>）を貼ると、連携URL・合言葉・フォルダを一度に入れる
+  $('#sy-code', v).addEventListener('input', (e) => {
+    const c = parseSetupCode(e.target.value);
+    if (!c) return;
+    if (c.url) $('#sy-url', v).value = c.url;
+    if (c.token) $('#sy-token', v).value = c.token;
+    if (c.folder) $('#sy-folder', v).value = c.folder;
+    e.target.value = '';
+    toast('設定コードを読み込みました。「保存して同期」を押してください');
+  });
   $('#syncf', v).onsubmit = async (e) => {
     e.preventDefault();
     s.url = $('#sy-url', v).value.trim();
