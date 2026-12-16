@@ -16,7 +16,7 @@ const PALETTE = [
 const EXPENSE = [
   '食費', '外食', '日用品', 'ショッピング', '交通費', '住居', '水道光熱費', '通信費',
   'サブスク', '趣味・娯楽', '交際費', '衣服・美容', '健康・医療', '教育・教養', '保険',
-  '税・社会保険', '手数料', '特別な支出', '未分類',
+  '税・社会保険', '手数料', '旅行', '特別な支出', '未分類',
 ];
 const INCOME = ['給与', '賞与', '副業', '臨時収入', 'ポイント・還元', '利息・配当', 'その他収入'];
 const TRANSFER = ['チャージ', 'カード支払い', '投資・積立', '現金引出', '口座間移動'];
@@ -70,6 +70,18 @@ const DEFAULT_RULES = [
   ['証券', 'transfer', '投資・積立', ['bank', 'card']],
   ['ショウケン', 'transfer', '投資・積立', ['bank']],
   ['ATM', 'transfer', '現金引出', ['bank']],
+  // 旅行（宿泊・旅行予約）
+  ['AGODA', 'expense', '旅行'],
+  ['Trip.com', 'expense', '旅行'],
+  ['Booking.com', 'expense', '旅行'],
+  ['Expedia', 'expense', '旅行'],
+  ['じゃらん', 'expense', '旅行'],
+  ['楽天トラベル', 'expense', '旅行'],
+  ['一休', 'expense', '旅行'],
+  ['アパホテル', 'expense', '旅行'],
+  ['ホテル', 'expense', '旅行'],
+  ['旅館', 'expense', '旅行'],
+  ['年会費', 'expense', '手数料'],
   // 税金・社保（「保険」より先に）
   ['住民税', 'expense', '税・社会保険'],
   ['所得税', 'expense', '税・社会保険'],
@@ -124,6 +136,9 @@ const DEFAULT_RULES = [
   ['焼鳥', 'expense', '外食'],
   ['焼肉', 'expense', '外食'],
   ['寿司', 'expense', '外食'],
+  ['SUSHI', 'expense', '外食'],
+  ['はんばーぐ', 'expense', '外食'],
+  ['ハンバーグ', 'expense', '外食'],
   // 食費（コンビニ・スーパー）
   ['セブン-イレブン', 'expense', '食費'],
   ['セブンイレブン', 'expense', '食費'],
@@ -150,6 +165,9 @@ const DEFAULT_RULES = [
   ['コカコ-ラ', 'expense', '食費'],
   ['コカ・コーラ', 'expense', '食費'],
   ['自販機', 'expense', '食費'],
+  ['ジハンキ', 'expense', '食費'],
+  ['ビバレツジ', 'expense', '食費'],
+  ['ビバレッジ', 'expense', '食費'],
   ['ベルマ-ト', 'expense', '食費'],
   // 日用品
   ['マツモトキヨシ', 'expense', '日用品'],
@@ -184,6 +202,8 @@ const DEFAULT_RULES = [
   ['鉄道', 'expense', '交通費'],
   ['バス', 'expense', '交通費'],
   ['タクシー', 'expense', '交通費'],
+  ['GOアプリ', 'expense', '交通費'],
+  ['S.RIDE', 'expense', '交通費'],
   ['全日空', 'expense', '交通費'],
   ['日本航空', 'expense', '交通費'],
   ['ANA ウェブ', 'expense', '交通費'],
@@ -239,6 +259,7 @@ const DEFAULT_RULES = [
   // 衣服・美容
   ['ユニクロ', 'expense', '衣服・美容'],
   ['ZARA', 'expense', '衣服・美容'],
+  ['モンベル', 'expense', '衣服・美容'],
   ['しまむら', 'expense', '衣服・美容'],
   ['美容', 'expense', '衣服・美容'],
   ['ヘアサロン', 'expense', '衣服・美容'],
@@ -248,6 +269,8 @@ const DEFAULT_RULES = [
   ['Kindle', 'expense', '教育・教養'],
   ['Udemy', 'expense', '教育・教養'],
   ['映画', 'expense', '趣味・娯楽'],
+  ['博物館', 'expense', '趣味・娯楽'],
+  ['美術館', 'expense', '趣味・娯楽'],
   ['TOHOシネマズ', 'expense', '趣味・娯楽'],
   ['Steam', 'expense', '趣味・娯楽'],
   ['Nintendo', 'expense', '趣味・娯楽'],
