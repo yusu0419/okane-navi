@@ -39,3 +39,16 @@ test('別々のCSVファイルに同じ取引があっても1件にする（同�
   assert.deepEqual(r2.fresh.map((t) => t.id), ['A1', 'A2', 'B3']);
   assert.equal(r2.dup, 2);
 });
+
+test('速報を確定させた行が、別ファイルの同じ行で二重に追加されない', () => {
+  const prov = [{ id: 'p1', accountId: 'b', date: '2026-11-17', amount: -5000, payee: '', kind: 'expense', category: '未分類', source: 'mf' }];
+  const row = (id, f) => ({ id, accountId: 'b', date: '2026-11-17', amount: -5000, payee: 'PAYPAY', kind: 'transfer', category: 'チャージ', source: 'csv', extId: id, _file: f });
+  const r = reconcile(prov, [row('A1', 'old.csv'), row('B1', 'new.csv')]);
+  assert.equal(r.confirm.length, 1);
+  assert.equal(r.fresh.length, 0);
+  assert.equal(r.dup, 1);
+  // 同じファイル内の同じ行（同じ日に2回）は別の取引として残す
+  const r2 = reconcile(prov, [row('A1', 'old.csv'), row('A2', 'old.csv')]);
+  assert.equal(r2.confirm.length, 1);
+  assert.equal(r2.fresh.length, 1);
+});

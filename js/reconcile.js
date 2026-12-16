@@ -63,7 +63,11 @@ export function reconcile(stateTx, list) {
     const d = findNearDup(prov, t, used);
     if (d) {
       used.add(d.id);
-      confirm.push(mergeConfirmed(d, t));
+      const merged = mergeConfirmed(d, t);
+      confirm.push(merged);
+      // 確定した取引も、同じ取り込みの別ファイルにある同じ行と重ならないように照合対象に入れる
+      pool.push({ ...merged, _file: t._file });
+      existing.add(t.extId);
       continue;
     }
     fresh.push(t);
